@@ -1,0 +1,23 @@
+name: FAIT LINUX kernel build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld cmake ninja-build
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_ASM_COMPILER=clang
+      - name: Build kernel ELF
+        run: cmake --build build --verbose
+      - name: Check ELF output
+        run: file build/FAIT-LINUX.elf
