@@ -7,10 +7,13 @@ FAIT LINUX is an independent operating-system project. It is not a Debian, Ubunt
 - Target: x86_64
 - Boot interface: Limine-compatible ELF entry point
 - Kernel language: C with a small x86_64 assembly entry stub
-- Build system: CMake
+- Build system: CMake and Clang/LLVM
 - Initial output: freestanding ELF kernel
+- Memory groundwork: bitmap-based physical-frame allocator module
 
-This repository currently contains an early kernel foundation, not a finished operating system. Memory management, scheduling, userspace, drivers, filesystem, desktop, installer, and package manager remain future milestones.
+The frame allocator is an early reusable memory-management component. It accepts a caller-provided bitmap and aligned physical-memory range. Bootloader memory-map parsing, reserved-region handling, and integration into kernel startup are not implemented yet.
+
+This repository is an early operating-system foundation, not a finished OS. Interrupt handling, virtual memory, scheduling, userspace, drivers, filesystem, desktop, installer, and package manager remain under development.
 
 ## Build
 Requirements: CMake, Ninja or Make, Clang/LLVM, and LLD.
@@ -18,9 +21,10 @@ Requirements: CMake, Ninja or Make, Clang/LLVM, and LLD.
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_ASM_COMPILER=clang
 cmake --build build
+ctest --test-dir build --output-on-failure
 ```
 
-The result is `build/FAIT-LINUX.elf`. A complete bootable ISO is not produced by this initial scaffold.
+The kernel output is `build/FAIT-LINUX.elf`. The unit-test executable checks the frame allocator. A complete bootable ISO is not produced yet.
 
 ## Roadmap
 1. Boot foundation and serial diagnostics
